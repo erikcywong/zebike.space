@@ -29,6 +29,11 @@
     return 'Hi ZEBIKE, I am visiting ' + location.hostname + ' and would like to know more about: ' + topic + '.';
   }
 
+  const RIDERBANK_APPLY = 'https://www.riderbank.space/apply.html';
+  function riderbankUrl(model) {
+    return RIDERBANK_APPLY + '?ref=zebike' + (model ? '&model=' + encodeURIComponent(model) : '');
+  }
+
   const getBase = () => (window.location.pathname.indexOf('/products/') > -1 ? '../' : '');
 
   function convert(usd) {
@@ -175,7 +180,7 @@
         '<footer class="site-footer"><div class="container"><div class="footer-grid">' +
         '<div class="footer-brand"><a class="brand" href="' + base + 'index.html"><span class="brand-mark">z</span><span class="brand-name">ZEBIKE</span></a><p>Manufactured in China. Engineered for global roads. Built for the next chapter of clean mobility worldwide.</p><span class="badge badge-neutral">Compliance-ready · UK · EU · US · GCC · ANZ</span></div>' +
         '<div class="footer-col"><h4>Shop</h4><a href="' + base + 'bikes.html">All e-bikes</a><a href="' + base + 'catalog.html">Catalogue</a><a href="' + base + 'catalog.html?category=motorcycle">Motorcycles</a><a href="' + base + 'catalog.html?category=scooter">Scooters</a><a href="' + base + 'catalog.html?category=tricycle">Tricycles</a><a href="' + base + 'catalog.html?category=bicycle">Bicycles</a><a href="' + base + 'cart.html">Your basket</a></div>' +
-        '<div class="footer-col"><h4>Company</h4><a href="' + base + 'trade.html">Trade & distribution</a><a href="' + base + 'network.html">Global network</a><a href="' + base + 'support.html#technology">Technology</a><a href="' + base + 'support.html#service">Warranty & service</a></div>' +
+        '<div class="footer-col"><h4>Company</h4><a href="' + base + 'trade.html">Trade & distribution</a><a href="' + base + 'network.html">Global network</a><a href="' + riderbankUrl() + '" target="_blank" rel="noopener">Rider finance · RiderBank</a><a href="' + base + 'support.html#technology">Technology</a><a href="' + base + 'support.html#service">Warranty & service</a></div>' +
         '<div class="footer-col"><h4>Support</h4><a href="https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(whatsappMessage()) + '" target="_blank" rel="noopener">WhatsApp · ' + WHATSAPP_DISPLAY + '</a><a href="' + base + 'support.html#delivery">Delivery & assembly</a><a href="' + base + 'support.html#eapc">Legal requirements</a><a href="' + base + 'support.html#faq">FAQ</a><a href="' + base + 'checkout.html">Checkout demo</a></div>' +
         '</div><div class="footer-bottom"><span>© <span id="footerYear"></span> ZEBIKE Mobility. All rights reserved.</span><span>Indicative storefront concept · no live payments are processed.</span></div></div></footer>';
       const year = document.getElementById('footerYear');
@@ -308,7 +313,9 @@
       '<button type="button" data-qty-change="-1">−</button><input data-qty value="1" min="1" max="20"><button type="button" data-qty-change="1">+</button></div>' +
       '<span class="muted" style="font-size:12px">Global delivery via regional partners</span></div></div>' +
       '<div class="detail-actions"><button class="btn btn-primary btn-lg" data-add-to-cart data-product-id="' + product.id + '">Add to basket · ' + money(priceOf(product)) + '</button>' +
+      '<a class="btn btn-lg" href="' + riderbankUrl(product.id) + '" target="_blank" rel="noopener">Apply loan as a rider</a>' +
       '<a class="btn btn-lg" href="' + getBase() + 'trade.html">Fleet pricing</a></div>' +
+      '<div class="notice" style="margin-top:14px"><strong>Delivery rider?</strong> Finance this bike through RiderBank — rent-to-own for riders on local food-delivery platforms. Apply in 2 minutes; no UK credit history required.</div>' +
       '<div class="detail-assurance"><div><strong>2-year warranty</strong>Frame, motor, battery & controller</div><div><strong>30-day returns</strong>Unused, original packaging</div><div><strong>Compliance-ready</strong>Configured for your market</div><div><strong>Assembly guide</strong>85% assembled on arrival</div></div>' +
       '</div></div>' +
       '<div class="section" id="specSection"><div class="grid grid-2"><div><span class="eyebrow">Technical specification</span><h2 style="margin-top:14px">Built to the spec. No shortcuts.</h2><p style="margin-top:12px">Best for ' + product.bestFor.toLowerCase() + '. All figures taken from the ZEBIKE global specification sheet.</p></div>' +
