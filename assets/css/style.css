@@ -291,7 +291,7 @@ label.field > span { display: block; margin-bottom: 7px; font-size: 11px; font-w
 .qty-control { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; }
 .qty-control button { width: 38px; height: 42px; border: 0; background: var(--surface-2); color: var(--text); font-size: 18px; }
 .qty-control input { width: 52px; height: 42px; border: 0; background: var(--bg-soft); color: var(--text); text-align: center; outline: none; }
-.detail-actions { display: flex; gap: 10px; margin-top: 20px; }
+.detail-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .detail-assurance { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
 .detail-assurance div { font-size: 11px; color: var(--muted); }
 .detail-assurance strong { display: block; color: var(--text); font-size: 12px; }
