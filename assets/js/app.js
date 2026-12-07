@@ -314,8 +314,9 @@
     root.innerHTML =
       '<div class="breadcrumb"><a href="' + getBase() + 'index.html">Home</a><span>/</span><a href="' + getBase() + crumbCat + '</a><span>/</span><span>' + product.short + '</span></div>' +
       '<div class="product-detail"><div><div class="detail-media"><img id="detailMainImage" src="' + getBase() + (product.photo || product.image) + '" alt="' + product.name + '"></div>' +
-      '<div class="detail-thumbs"><button class="active" type="button" data-gallery-src="' + getBase() + (product.photo || product.image) + '">01 / ' + (acc ? 'Technical drawing' : 'Original photo') + '</button>' +
-      '<button type="button" data-scroll-to="specSection">02 / Specifications</button></div></div>' +
+      '<div class="detail-thumbs"><button class="active" type="button" data-gallery-src="' + getBase() + (product.photo || product.image) + '">01 / ' + (acc ? 'Product photo' : 'Original photo') + '</button>' +
+      (acc && product.photo ? '<button type="button" data-gallery-src="' + getBase() + product.image + '">02 / Technical drawing</button>' : '') +
+      '<button type="button" data-scroll-to="specSection">' + (acc && product.photo ? '03' : '02') + ' / Specifications</button></div></div>' +
       '<div class="detail-info"><span class="eyebrow">' + product.series + '</span><h1>' + product.name + '</h1><p class="lead">' + product.description + '</p>' +
       '<div class="detail-price"><span class="price" data-price-id="' + product.id + '">' + money(priceOf(product)) + '</span><span class="price-old" data-oldprice-id="' + product.id + '">' + money(oldPriceOf(product)) + '</span><span class="badge">' + product.stock + '</span></div>' +
       options + actions + assurance +
@@ -377,7 +378,7 @@
       return;
     }
     const items = lines.map(function (line) {
-      return '<div class="cart-item"><img src="' + getBase() + line.product.image + '" alt="' + line.product.name + '"><div><h3>' + line.product.name + '</h3><p>' + line.size + ' · ' + line.colour + ' · ' + line.product.stock + '</p><button class="link-btn" data-remove-cart="' + line.key + '">Remove</button></div>' +
+      return '<div class="cart-item"><img src="' + getBase() + (line.product.photo || line.product.image) + '" alt="' + line.product.name + '"><div><h3>' + line.product.name + '</h3><p>' + line.size + ' · ' + line.colour + ' · ' + line.product.stock + '</p><button class="link-btn" data-remove-cart="' + line.key + '">Remove</button></div>' +
         '<div class="cart-item-actions"><div class="qty-control"><button type="button" data-cart-qty="' + line.key + '" data-delta="-1">−</button><input value="' + line.qty + '" readonly><button type="button" data-cart-qty="' + line.key + '" data-delta="1">+</button></div><strong class="accent">' + money(priceOf(line.product) * line.qty) + '</strong></div></div>';
     }).join('');
 
