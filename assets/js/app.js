@@ -2,7 +2,10 @@
 (function () {
   'use strict';
 
-  const PRODUCTS = window.ZEBIKE_PRODUCTS || [];
+  /* Bikes and rider accessories share one product pool so cart, currency
+     conversion and productById work identically for both. */
+  const PRODUCTS = (window.ZEBIKE_PRODUCTS || []).concat(window.ZEBIKE_ACCESSORIES || []);
+  const IS_ACCESSORY = (p) => !!p && p.type === 'accessory';
   const CART_KEY = 'xdao_cart_v1';
   const CURRENCY_KEY = 'zebike_currency_v1';
   const CURRENCIES = {
@@ -35,6 +38,7 @@
   }
 
   const getBase = () => (window.location.pathname.indexOf('/products/') > -1 ? '../' : '');
+  const tr = (s) => (window.ZEBIKE_I18N ? window.ZEBIKE_I18N.t(s) : s);
 
   function convert(usd) {
     const c = CURRENCIES[currency] || CURRENCIES.USD;
@@ -113,6 +117,7 @@
     clearTimeout(el._timer);
     el._timer = setTimeout(function () { el.classList.remove('show'); }, 2800);
   }
+  if (window.ZEBIKE_I18N) window.ZEBIKE_I18N.toast = toast;
 
   /* ---------- shared chrome ---------- */
   function markActiveNav() {
@@ -133,76 +138,30 @@
 
   function renderChrome() {
     const base = getBase();
+    const chrome = window.ZEBIKE_CHROME;
+    const langs = window.ZEBIKE_I18N ? window.ZEBIKE_I18N.languages : [];
+    const waHref = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(whatsappMessage());
+    const ctx = { riderbankUrl: riderbankUrl, whatsappHref: waHref, whatsappDisplay: 'WhatsApp · ' + WHATSAPP_DISPLAY };
+
     const mount = document.getElementById('siteHeaderMount');
-    if (mount) {
-      mount.innerHTML =
-        '<header class="site-header"><div class="nav-wrap">' +
-        '<a class="brand" href="' + base + 'index.html" aria-label="ZEBIKE home"><span class="brand-mark">z</span><span class="brand-name">ZEBIKE</span></a>' +
-        '<nav class="main-nav" aria-label="Main navigation">' +
-        '<div class="nav-item"><a class="nav-link" href="' + base + 'bikes.html">Bikes <span class="caret">▼</span></a><div class="dropdown">' +
-        '<a href="' + base + 'products/metro-one.html"><strong>Metro One</strong><span>Urban commuter · 504 Wh</span></a>' +
-        '<a href="' + base + 'products/strada-pro.html"><strong>Strada Pro</strong><span>City performance · torque sensing</span></a>' +
-        '<a href="' + base + 'products/horizon-x.html"><strong>Horizon X</strong><span>Trekking · all-road range</span></a>' +
-        '<a href="' + base + 'products/carrier-lt.html"><strong>Carrier LT</strong><span>Cargo longtail · 180 kg</span></a>' +
-        '<a href="' + base + 'bikes.html"><strong>View all models</strong><span>Compare the full global lineup</span></a></div></div>' +
-        '<div class="nav-item"><a class="nav-link" href="' + base + 'catalog.html">Catalogue <span class="caret">▼</span></a><div class="dropdown">' +
-        '<a href="' + base + 'catalog.html"><strong>All 48 models</strong><span>Complete 2026 factory catalogue</span></a>' +
-        '<a href="' + base + 'catalog.html?category=motorcycle"><strong>Motorcycles</strong><span>4 models</span></a>' +
-        '<a href="' + base + 'catalog.html?category=scooter"><strong>Scooters</strong><span>28 models</span></a>' +
-        '<a href="' + base + 'catalog.html?category=tricycle"><strong>Tricycles</strong><span>8 models</span></a>' +
-        '<a href="' + base + 'catalog.html?category=bicycle"><strong>Bicycles</strong><span>8 models</span></a></div></div>' +
-        '<div class="nav-item"><a class="nav-link" href="' + base + 'support.html#technology">Technology <span class="caret">▼</span></a><div class="dropdown">' +
-        '<a href="' + base + 'support.html#technology"><strong>Technology overview</strong><span>Engineering and platform</span></a>' +
-        '<a href="' + base + 'support.html#eapc"><strong>Regional compliance</strong><span>UK EAPC · EU EN15194 · US Class 1</span></a>' +
-        '<a href="' + base + 'support.html#battery"><strong>Battery & range</strong><span>Care and charging</span></a>' +
-        '<a href="' + base + 'support.html#service"><strong>Service & warranty</strong><span>Global partner network</span></a></div></div>' +
-        '<a class="nav-link" href="' + base + 'trade.html">Trade & fleet</a>' +
-        '<a class="nav-link" href="' + base + 'riders.html">Rider hub</a>' +
-        '<div class="nav-item"><a class="nav-link" href="' + base + 'network.html">Global network <span class="caret">▼</span></a><div class="dropdown">' +
-        '<a href="https://zebike-stock.app.workbuddy.host/stock/?sharecode=36ZKOIJW4J" target="_blank" rel="noopener"><strong>Stock console</strong><span>Live partner inventory</span></a>' +
-        '<a href="' + base + 'network.html#directory"><strong>Partner directory</strong><span>Find retailers and agents</span></a>' +
-        '<a href="' + base + 'network.html#service"><strong>Service desk</strong><span>Claims, parts and tickets</span></a>' +
-        '<a href="' + base + 'network.html#resources"><strong>Resource hub</strong><span>Catalogue and guides</span></a>' +
-        '<a href="' + base + 'network.html#apply"><strong>Become a partner</strong><span>Application and onboarding</span></a></div></div>' +
-        '<a class="nav-link" href="' + base + 'support.html">Support</a>' +
-        '</nav>' +
-        '<div class="header-actions">' +
-        '<div class="currency-switch" aria-label="Currency selector"><button class="currency-btn" data-currency="USD">$ USD</button><button class="currency-btn" data-currency="EUR">€ EUR</button><button class="currency-btn" data-currency="GBP">£ GBP</button><button class="currency-btn" data-currency="AUD">A$ AUD</button><button class="currency-btn" data-currency="AED">AED</button></div>' +
-        '<a class="cart-btn" href="' + base + 'cart.html">Basket <span class="cart-count" data-cart-count>0</span></a>' +
-        '<a class="btn btn-primary btn-sm" href="' + base + 'bikes.html">Shop bikes</a>' +
-        '<button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>' +
-        '</div></div></header>';
+    if (mount && chrome) {
+      mount.innerHTML = chrome.headerHTML(base);
       markActiveNav();
     }
 
     const foot = document.getElementById('siteFooterMount');
-    if (foot) {
-      foot.innerHTML =
-        '<footer class="site-footer"><div class="container"><div class="footer-grid">' +
-        '<div class="footer-brand"><a class="brand" href="' + base + 'index.html"><span class="brand-mark">z</span><span class="brand-name">ZEBIKE</span></a><p>Manufactured in China. Engineered for global roads. Built for the next chapter of clean mobility worldwide.</p><span class="badge badge-neutral">Compliance-ready · UK · EU · US · GCC · ANZ</span></div>' +
-        '<div class="footer-col"><h4>Shop</h4><a href="' + base + 'bikes.html">All e-bikes</a><a href="' + base + 'catalog.html">Catalogue</a><a href="' + base + 'catalog.html?category=motorcycle">Motorcycles</a><a href="' + base + 'catalog.html?category=scooter">Scooters</a><a href="' + base + 'catalog.html?category=tricycle">Tricycles</a><a href="' + base + 'catalog.html?category=bicycle">Bicycles</a><a href="' + base + 'cart.html">Your basket</a></div>' +
-        '<div class="footer-col"><h4>Company</h4><a href="' + base + 'trade.html">Trade & distribution</a><a href="' + base + 'network.html">Global network</a><a href="' + base + 'riders.html">Rider hub</a><a href="' + riderbankUrl() + '" target="_blank" rel="noopener">Rider finance · RiderBank</a><a href="' + base + 'support.html#technology">Technology</a><a href="' + base + 'support.html#service">Warranty & service</a></div>' +
-        '<div class="footer-col"><h4>Support</h4><a href="https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(whatsappMessage()) + '" target="_blank" rel="noopener">WhatsApp · ' + WHATSAPP_DISPLAY + '</a><a href="' + base + 'support.html#delivery">Delivery & assembly</a><a href="' + base + 'support.html#eapc">Legal requirements</a><a href="' + base + 'support.html#faq">FAQ</a><a href="' + base + 'checkout.html">Checkout demo</a></div>' +
-        '</div><div class="footer-bottom"><span>© <span id="footerYear"></span> ZEBIKE Mobility. All rights reserved.</span><span>Indicative storefront concept · no live payments are processed.</span></div></div></footer>';
+    if (foot && chrome) {
+      foot.innerHTML = chrome.footerHTML(base, ctx);
       const year = document.getElementById('footerYear');
       if (year) year.textContent = new Date().getFullYear();
     }
 
     let panel = document.getElementById('mobilePanel');
-    if (!panel) {
+    if (!panel && chrome) {
       panel = document.createElement('div');
       panel.className = 'mobile-panel';
       panel.id = 'mobilePanel';
-      panel.innerHTML =
-        '<div class="mobile-panel-head"><span class="brand-name">ZEBIKE</span><button class="menu-toggle" id="menuClose" aria-label="Close menu">✕</button></div>' +
-        '<a href="' + base + 'index.html">Home</a><a href="' + base + 'bikes.html">All e-bikes</a>' +
-        '<a href="' + base + 'catalog.html">Catalogue</a><a href="' + base + 'catalog.html?category=motorcycle">Motorcycles</a><a href="' + base + 'catalog.html?category=scooter">Scooters</a><a href="' + base + 'catalog.html?category=tricycle">Tricycles</a><a href="' + base + 'catalog.html?category=bicycle">Bicycles</a>' +
-        '<a href="' + base + 'bikes.html?category=urban">Urban</a><a href="' + base + 'bikes.html?category=trekking">Trekking</a>' +
-        '<a href="' + base + 'bikes.html?category=cargo">Cargo</a><a href="' + base + 'trade.html">Trade & fleet</a>' +
-        '<a href="' + base + 'riders.html">Rider hub</a>' +
-        '<a href="' + base + 'network.html">Global network</a><a href="' + base + 'network.html#directory">Partner directory</a><a href="' + base + 'network.html#service">Service desk</a>' +
-        '<a href="' + base + 'support.html">Support</a><a href="' + base + 'cart.html">Basket</a>' +
-        '<a class="btn btn-primary btn-block" href="' + base + 'bikes.html">Shop bikes</a>';
+      panel.innerHTML = chrome.mobileHTML(base, langs);
       document.body.appendChild(panel);
     }
 
@@ -232,13 +191,19 @@
   function productCard(product) {
     const price = priceOf(product);
     const old = oldPriceOf(product);
+    const acc = IS_ACCESSORY(product);
+    // Bikes expose Motor / Battery / Range; accessories expose Load / Mount / Weight.
+    const mini = acc
+      ? '<div class="spec-mini"><div><span>Load</span><strong>' + product.specs[1][1].replace('Rated to ', '') + '</strong></div>' +
+        '<div><span>Mount</span><strong>' + product.specs[3][1].split('·')[0].trim() + '</strong></div>' +
+        '<div><span>Weight</span><strong>' + product.specs[5][1] + '</strong></div></div>'
+      : '<div class="spec-mini"><div><span>Motor</span><strong>' + product.specs[0][1].split('·')[0].trim() + '</strong></div>' +
+        '<div><span>Battery</span><strong>' + product.specs[1][1].split('·')[1].trim() + '</strong></div>' +
+        '<div><span>Range</span><strong>' + product.specs[2][1].replace('Up to ', '') + '</strong></div></div>';
     return '<article class="product-card" data-product-id="' + product.id + '">' +
       '<div class="product-media"><img src="' + getBase() + (product.photo || product.image) + '" alt="' + product.name + '" loading="lazy"><span class="badge">' + product.badge + '</span></div>' +
       '<div class="product-body"><span class="product-kicker">' + product.series + ' · ' + product.categoryLabel + '</span>' +
-      '<h3>' + product.name + '</h3><p>' + product.tagline + '</p>' +
-      '<div class="spec-mini"><div><span>Motor</span><strong>' + product.specs[0][1].split('·')[0].trim() + '</strong></div>' +
-      '<div><span>Battery</span><strong>' + product.specs[1][1].split('·')[1].trim() + '</strong></div>' +
-      '<div><span>Range</span><strong>' + product.specs[2][1].replace('Up to ', '') + '</strong></div></div>' +
+      '<h3>' + product.name + '</h3><p>' + product.tagline + '</p>' + mini +
       '<div class="product-foot"><div><span class="price" data-price-id="' + product.id + '">' + money(price) + '</span>' +
       '<span class="price-old" data-oldprice-id="' + product.id + '">' + money(old) + '</span><span class="price-note">Indicative retail price</span></div>' +
       '<div class="flex gap-8"><a class="btn btn-sm" href="' + getBase() + 'products/' + product.id + '.html">View</a>' +
@@ -261,15 +226,21 @@
     const search = document.getElementById('productSearch');
     const sort = document.getElementById('productSort');
     const buttons = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+    // Accessory grids only show accessories; bike grids only show bikes.
+    const scope = grid.getAttribute('data-scope'); // 'accessory' | 'bike' | unset=all
+    const pool = scope === 'accessory' ? PRODUCTS.filter(IS_ACCESSORY)
+      : scope === 'bike' ? PRODUCTS.filter(function (p) { return !IS_ACCESSORY(p); })
+      : PRODUCTS;
+    const emptyMsg = scope === 'accessory' ? 'No accessories found' : 'No bikes found';
     let active = 'all';
 
     const params = new URLSearchParams(window.location.search);
     const initial = params.get('category');
-    if (initial && ZEBIKE_CATEGORY_LABELS[initial]) active = initial;
+    if (initial) active = initial;
 
     function render() {
       const term = (search && search.value || '').toLowerCase().trim();
-      let list = PRODUCTS.filter(function (p) {
+      let list = pool.filter(function (p) {
         const categoryMatch = active === 'all' || p.category === active;
         const text = (p.name + ' ' + p.tagline + ' ' + p.categoryLabel + ' ' + p.highlights.join(' ')).toLowerCase();
         return categoryMatch && (!term || text.indexOf(term) > -1);
@@ -278,7 +249,7 @@
       if (sort && sort.value === 'high') list.sort(function (a, b) { return priceOf(b) - priceOf(a); });
       if (sort && sort.value === 'name') list.sort(function (a, b) { return a.name.localeCompare(b.name); });
       grid.innerHTML = list.length ? list.map(productCard).join('') :
-        '<div class="empty-state" style="grid-column:1/-1"><h3>No bikes found</h3><p>Try another category or search term.</p></div>';
+        '<div class="empty-state" style="grid-column:1/-1"><h3>' + emptyMsg + '</h3><p>Try another category or search term.</p></div>';
       buttons.forEach(function (btn) { btn.classList.toggle('active', btn.getAttribute('data-category') === active); });
     }
 
@@ -295,38 +266,108 @@
     if (!root) return;
     const product = productById(root.getAttribute('data-product-id'));
     if (!product) { root.innerHTML = '<div class="empty-state">Product not found.</div>'; return; }
+    const acc = IS_ACCESSORY(product);
 
     const specs = product.specs.map(function (row) { return '<tr><th>' + row[0] + '</th><td>' + row[1] + '</td></tr>'; }).join('');
     const highlights = product.highlights.map(function (h) { return '<li>' + h + '</li>'; }).join('');
+    const featureHtml = highlights.replace(/<li>/g, '<div class="feature-item"><span class="feature-icon">✓</span><div><strong>').replace(/<\/li>/g, '</strong></div></div>');
+
+    // Accessories have no frame size / finish / financing — just quantity.
+    const options = acc
+      ? '<div class="option-group" data-product-id="' + product.id + '"><span>Quantity</span><div class="qty-row"><div class="qty-control">' +
+        '<button type="button" data-qty-change="-1">−</button><input data-qty value="1" min="1" max="20"><button type="button" data-qty-change="1">+</button></div>' +
+        '<span class="muted" style="font-size:12px">Ships worldwide via regional partners</span></div></div>'
+      : '<div class="option-group" data-product-id="' + product.id + '"><span>Frame size</span><div class="option-row">' +
+        '<button class="option-chip active" data-option="size">S</button><button class="option-chip" data-option="size">M</button><button class="option-chip" data-option="size">L</button></div></div>' +
+        '<div class="option-group" data-product-id="' + product.id + '"><span>Finish</span><div class="option-row">' +
+        '<button class="option-chip active" data-option="colour">Graphite</button><button class="option-chip" data-option="colour">Emerald</button><button class="option-chip" data-option="colour">Silver</button></div></div>' +
+        '<div class="option-group" data-product-id="' + product.id + '"><span>Quantity</span><div class="qty-row"><div class="qty-control">' +
+        '<button type="button" data-qty-change="-1">−</button><input data-qty value="1" min="1" max="20"><button type="button" data-qty-change="1">+</button></div>' +
+        '<span class="muted" style="font-size:12px">Global delivery via regional partners</span></div></div>';
+
+    const actions = acc
+      ? '<div class="detail-actions"><button class="btn btn-primary btn-lg" data-add-to-cart data-product-id="' + product.id + '">' + tr('Add to basket · ') + money(priceOf(product)) + '</button>' +
+        '<a class="btn btn-lg" href="' + getBase() + 'accessories.html">All accessories</a>' +
+        '<a class="btn btn-lg" href="' + whatsappUrl('Hi ZEBIKE, I have a question about the ' + product.name + '.') + '" target="_blank" rel="noopener">Ask a question</a></div>' +
+        '<div class="notice" style="margin-top:14px"><strong>Fit check?</strong> Message us on WhatsApp with your bike model and we will confirm compatibility before you order.</div>'
+      : '<div class="detail-actions"><button class="btn btn-primary btn-lg" data-add-to-cart data-product-id="' + product.id + '">' + tr('Add to basket · ') + money(priceOf(product)) + '</button>' +
+        '<a class="btn btn-lg" href="' + riderbankUrl(product.id) + '" target="_blank" rel="noopener">Apply loan as a rider</a>' +
+        '<a class="btn btn-lg" href="' + getBase() + 'trade.html">Fleet pricing</a></div>' +
+        '<div class="notice" style="margin-top:14px"><strong>Delivery rider?</strong> Finance this bike through RiderBank — rent-to-own for riders on local food-delivery platforms. Apply in 2 minutes; no UK credit history required.</div>';
+
+    const assurance = acc
+      ? '<div class="detail-assurance"><div><strong>1-year warranty</strong>Manufacturing defects</div><div><strong>30-day returns</strong>Unused, original packaging</div><div><strong>Universal fit</strong>Fit check via WhatsApp</div><div><strong>Fast shipping</strong>From regional warehouses</div></div>'
+      : '<div class="detail-assurance"><div><strong>2-year warranty</strong>Frame, motor, battery & controller</div><div><strong>30-day returns</strong>Unused, original packaging</div><div><strong>Compliance-ready</strong>Configured for your market</div><div><strong>Assembly guide</strong>85% assembled on arrival</div></div>';
+
+    const crumbCat = acc ? 'accessories.html">Accessories' : 'bikes.html">Bikes';
+    const specHeading = acc ? 'Made to carry. Built to last.' : 'Built to the spec. No shortcuts.';
+    const specNote = acc
+      ? 'Designed for ' + product.bestFor.toLowerCase() + '. All figures are indicative launch specifications.'
+      : 'Best for ' + product.bestFor.toLowerCase() + '. All figures taken from the ZEBIKE global specification sheet.';
+    const whyHeading = acc ? 'Practical by design.' : 'China-manufactured. Globally calibrated.';
+    const whyLead = acc
+      ? 'Rider accessories are engineered around real carrying needs — quick-fit mounts, weather-proof materials and universal compatibility across the ZEBIKE range.'
+      : 'Non-folding architectures, IP67 harnesses and region-specific charging come standard across the range.';
+    const statA = acc ? '<div class="mini-stat"><strong>25 kg</strong><span>Max carry load</span></div>' : '<div class="mini-stat"><strong>0%</strong><span>Anti-dumping code 8100</span></div>';
+    const statB = acc ? '<div class="mini-stat"><strong>IP</strong><span>All-weather ready</span></div>' : '<div class="mini-stat"><strong>IP67</strong><span>Waterproof harness</span></div>';
 
     root.innerHTML =
-      '<div class="breadcrumb"><a href="' + getBase() + 'index.html">Home</a><span>/</span><a href="' + getBase() + 'bikes.html">Bikes</a><span>/</span><span>' + product.short + '</span></div>' +
+      '<div class="breadcrumb"><a href="' + getBase() + 'index.html">Home</a><span>/</span><a href="' + getBase() + crumbCat + '</a><span>/</span><span>' + product.short + '</span></div>' +
       '<div class="product-detail"><div><div class="detail-media"><img id="detailMainImage" src="' + getBase() + (product.photo || product.image) + '" alt="' + product.name + '"></div>' +
-      '<div class="detail-thumbs"><button class="active" type="button" data-gallery-src="' + getBase() + (product.photo || product.image) + '">01 / Original photo</button>' +
-      '<button type="button" data-gallery-src="' + getBase() + product.image + '">02 / Technical view</button>' +
-      '<button type="button" data-scroll-to="specSection">03 / Specifications</button></div></div>' +
+      '<div class="detail-thumbs"><button class="active" type="button" data-gallery-src="' + getBase() + (product.photo || product.image) + '">01 / ' + (acc ? 'Technical drawing' : 'Original photo') + '</button>' +
+      '<button type="button" data-scroll-to="specSection">02 / Specifications</button></div></div>' +
       '<div class="detail-info"><span class="eyebrow">' + product.series + '</span><h1>' + product.name + '</h1><p class="lead">' + product.description + '</p>' +
       '<div class="detail-price"><span class="price" data-price-id="' + product.id + '">' + money(priceOf(product)) + '</span><span class="price-old" data-oldprice-id="' + product.id + '">' + money(oldPriceOf(product)) + '</span><span class="badge">' + product.stock + '</span></div>' +
-      '<div class="option-group" data-product-id="' + product.id + '"><span>Frame size</span><div class="option-row">' +
-      '<button class="option-chip active" data-option="size">S</button><button class="option-chip" data-option="size">M</button><button class="option-chip" data-option="size">L</button></div></div>' +
-      '<div class="option-group" data-product-id="' + product.id + '"><span>Finish</span><div class="option-row">' +
-      '<button class="option-chip active" data-option="colour">Graphite</button><button class="option-chip" data-option="colour">Emerald</button><button class="option-chip" data-option="colour">Silver</button></div></div>' +
-      '<div class="option-group" data-product-id="' + product.id + '"><span>Quantity</span><div class="qty-row"><div class="qty-control">' +
-      '<button type="button" data-qty-change="-1">−</button><input data-qty value="1" min="1" max="20"><button type="button" data-qty-change="1">+</button></div>' +
-      '<span class="muted" style="font-size:12px">Global delivery via regional partners</span></div></div>' +
-      '<div class="detail-actions"><button class="btn btn-primary btn-lg" data-add-to-cart data-product-id="' + product.id + '">Add to basket · ' + money(priceOf(product)) + '</button>' +
-      '<a class="btn btn-lg" href="' + riderbankUrl(product.id) + '" target="_blank" rel="noopener">Apply loan as a rider</a>' +
-      '<a class="btn btn-lg" href="' + getBase() + 'trade.html">Fleet pricing</a></div>' +
-      '<div class="notice" style="margin-top:14px"><strong>Delivery rider?</strong> Finance this bike through RiderBank — rent-to-own for riders on local food-delivery platforms. Apply in 2 minutes; no UK credit history required.</div>' +
-      '<div class="detail-assurance"><div><strong>2-year warranty</strong>Frame, motor, battery & controller</div><div><strong>30-day returns</strong>Unused, original packaging</div><div><strong>Compliance-ready</strong>Configured for your market</div><div><strong>Assembly guide</strong>85% assembled on arrival</div></div>' +
+      options + actions + assurance +
       '</div></div>' +
-      '<div class="section" id="specSection"><div class="grid grid-2"><div><span class="eyebrow">Technical specification</span><h2 style="margin-top:14px">Built to the spec. No shortcuts.</h2><p style="margin-top:12px">Best for ' + product.bestFor.toLowerCase() + '. All figures taken from the ZEBIKE global specification sheet.</p></div>' +
+      '<div class="section" id="specSection"><div class="grid grid-2"><div><span class="eyebrow">Technical specification</span><h2 style="margin-top:14px">' + specHeading + '</h2><p style="margin-top:12px">' + specNote + '</p></div>' +
       '<div class="form-card"><table class="spec-table">' + specs + '</table></div></div></div>' +
-      '<div class="section section-alt" id="techSection"><div class="split"><div><span class="eyebrow">Why ZEBIKE</span><h2 style="margin-top:14px">China-manufactured. Globally calibrated.</h2><p class="lead" style="margin-top:14px">Non-folding architectures, IP67 harnesses and region-specific charging come standard across the range.</p><div class="feature-list">' + highlights.replace(/<li>/g, '<div class="feature-item"><span class="feature-icon">✓</span><div><strong>').replace(/<\/li>/g, '</strong></div></div>') + '</div></div>' +
-      '<div class="visual-panel"><img src="' + getBase() + product.image + '" alt="' + product.name + ' technical view"><div class="visual-panel-grid"><div class="mini-stat"><strong>0%</strong><span>Anti-dumping code 8100</span></div><div class="mini-stat"><strong>IP67</strong><span>Waterproof harness</span></div></div></div></div></div>';
+      '<div class="section section-alt" id="techSection"><div class="split"><div><span class="eyebrow">Why ZEBIKE</span><h2 style="margin-top:14px">' + whyHeading + '</h2><p class="lead" style="margin-top:14px">' + whyLead + '</p><div class="feature-list">' + featureHtml + '</div></div>' +
+      '<div class="visual-panel"><img src="' + getBase() + product.image + '" alt="' + product.name + ' technical view"><div class="visual-panel-grid">' + statA + statB + '</div></div></div></div>';
   }
 
   /* ---------- cart, checkout ---------- */
+
+  /* Payment boundary. Swap this object for a real provider (e.g. Stripe
+     Checkout) at go-live: implement createOrder() to return a promise
+     resolving { reference, status }. The rest of checkout is provider-agnostic. */
+  const paymentProvider = {
+    mode: 'demo',
+    createOrder: function (payload) {
+      return Promise.resolve({
+        reference: 'ZEBIKE-ORD-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
+        status: 'demo',
+        payload: payload
+      });
+    }
+  };
+  window.ZEBIKE_PAYMENT = paymentProvider;
+
+  function validateForm(form) {
+    let ok = true;
+    const fields = form.querySelectorAll('[required]');
+    fields.forEach(function (field) {
+      let invalid = !field.value || !field.value.trim();
+      if (!invalid && field.type === 'email') {
+        invalid = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value.trim());
+      }
+      field.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+      let err = field.parentElement.querySelector('.field-error');
+      if (invalid) {
+        ok = false;
+        if (!err) {
+          err = document.createElement('span');
+          err.className = 'field-error';
+          field.parentElement.appendChild(err);
+        }
+        err.textContent = field.type === 'email' && field.value.trim() ? 'Enter a valid email address' : 'This field is required';
+      } else if (err) {
+        err.remove();
+      }
+    });
+    return ok;
+  }
+
   function renderCartPage() {
     const root = document.getElementById('cartRoot');
     if (!root) return;
@@ -364,15 +405,30 @@
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       if (!cartCount()) { toast('Your basket is empty'); return; }
-      const ref = 'ZEBIKE-ORD-' + Math.random().toString(36).slice(2, 8).toUpperCase();
-      const modal = document.getElementById('confirmModal');
-      const code = document.getElementById('confirmRef');
-      if (code) code.textContent = ref;
-      if (modal) modal.classList.remove('hidden');
-      saveCart({});
-      refresh();
-      const root = document.getElementById('checkoutSummary');
-      if (root) root.innerHTML = '<aside class="summary-card"><h3>Order summary</h3><p>Your basket is empty.</p></aside>';
+      if (!validateForm(form)) { toast('Please check the highlighted fields'); return; }
+      const payload = {
+        lines: cartLines().map(function (line) {
+          return { id: line.product.id, qty: line.qty, unit: priceOf(line.product) };
+        }),
+        total: cartSubtotal(),
+        currency: currency,
+        customer: {
+          firstName: form.elements.firstName && form.elements.firstName.value,
+          lastName: form.elements.lastName && form.elements.lastName.value,
+          email: form.elements.email && form.elements.email.value
+        },
+        payment: form.elements.payment && form.querySelector('[name="payment"]:checked') ? form.querySelector('[name="payment"]:checked').value : 'full'
+      };
+      paymentProvider.createOrder(payload).then(function (order) {
+        const modal = document.getElementById('confirmModal');
+        const code = document.getElementById('confirmRef');
+        if (code) code.textContent = order.reference;
+        if (modal) modal.classList.remove('hidden');
+        saveCart({});
+        refresh();
+        const root = document.getElementById('checkoutSummary');
+        if (root) root.innerHTML = '<aside class="summary-card"><h3>Order summary</h3><p>Your basket is empty.</p></aside>';
+      });
     });
     const close = document.getElementById('confirmClose');
     if (close) close.addEventListener('click', function () {
@@ -509,7 +565,7 @@
     });
     document.querySelectorAll('[data-add-to-cart]').forEach(function (el) {
       const product = productById(el.getAttribute('data-product-id'));
-      if (product && el.classList.contains('btn-lg')) el.textContent = 'Add to basket · ' + money(priceOf(product));
+      if (product && el.classList.contains('btn-lg')) el.textContent = tr('Add to basket · ') + money(priceOf(product));
     });
   }
 
@@ -523,6 +579,10 @@
 
   function init() {
     renderChrome();
+    if (window.ZEBIKE_I18N) {
+      window.ZEBIKE_I18N.buildSwitcher();
+      window.ZEBIKE_I18N.syncUI();
+    }
     initInteractions();
     initFilters();
     initCheckout();
